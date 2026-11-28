@@ -18,6 +18,8 @@ defaultModifiers = {
         'Stamina': 15,
     },
 
+    'FastBoost': 1.0,
+    'ChargedBoost': 1.0,
     'FastEffectiveness': 1.0,
     'ChargedEffectiveness': 1.0,
     'CalculateFastEffectiveness': True,

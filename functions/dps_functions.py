@@ -108,7 +108,9 @@ async def getSharedModifiers(commandText):
                                         f'```{commandText}, ForceFastSTAB``` ForceFastSTAB: Forces STAB on all the mons fast attacks\n' +
                                         f'```{commandText}, ForceChargedSTAB``` ForceChargedSTAB: Forces STAB on all the mons charged attacks\n' +
                                         f'```{commandText}, FastEffective1.6x``` FastEffectiveness: Applies type effectivity damage bonuses to fast moves\n4x Weakness = 2.56x dmg | 2x Weakness = 1.6x dmg.\n 0.5x Resistance = 0.625x dmg | 0x Immunity = 0.39x dmg\n' +
-                                        f'```{commandText}, ChargedEffective1.6x``` ChargedEffectiveness: Applies type effectivity damage bonuses to charged moves\n4x Weakness = 2.56x dmg | 2x Weakness = 1.6x dmg.\n 0.5x Resistance = 0.625x dmg | 0x Immunity = 0.39x dmg\n\n' +
+                                        f'```{commandText}, ChargedEffective1.6x``` ChargedEffectiveness: Applies type effectivity damage bonuses to charged moves\n4x Weakness = 2.56x dmg | 2x Weakness = 1.6x dmg.\n 0.5x Resistance = 0.625x dmg | 0x Immunity = 0.39x dmg\n' +
+                                        f'```{commandText}, FastBoost1.2x``` FastBoost: Applies a boost to all fast moves\n' +
+                                        f'```{commandText}, ChargedBoost1.2x``` ChargedBoost: Applies a boost to all charged moves\n\n' +
                                         f'```{commandText}, NoEnergyPenalty``` NoEnergyPenalty: Removes the penalty to 100 energy moves, which required them overcharge slightly\n' +
                                         f'```{commandText}, Shadow``` Shadow: Gives the mon a 1.2x atk boost and def nerf\n' +
                                         f'```{commandText}, FriendBoost``` FriendBoost: Adds a 1.1x boost to all attacks\n' +
@@ -974,6 +976,26 @@ async def determineModifierValues(extraInputs, battleSystem, author):
                 modifiers['CalculateChargedEffectiveness'] = False
             except:
                 errorText += f'\'{input[len("chargedeffective"):]}\' wasn\'t understood as a valid charged effectiveness value! Keep it between 0.1 and 10! And don\'t forget the x at the end!\n'
+        elif input.startswith('fastboost'):
+            try:
+                if input[-1:] != 'x':
+                    raise Exception
+                val = float(input[len('fastboost'):-1])
+                if 0.1 > val or val > 10.0:
+                    raise Exception
+                modifiers['FastBoost'] = val
+            except:
+                errorText += f'\'{input[len("fastboost"):]}\' wasn\'t understood as a valid fast boost value! Keep it between 0.1 and 10! And don\'t forget the x at the end!\n'
+        elif input.startswith('chargedboost'):
+            try:
+                if input[-1:] != 'x':
+                    raise Exception
+                val = float(input[len('chargedboost'):-1])
+                if 0.1 > val or val > 10.0:
+                    raise Exception
+                modifiers['ChargedBoost'] = val
+            except:
+                errorText += f'\'{input[len("chargedboost"):]}\' wasn\'t understood as a valid charged boost value! Keep it between 0.1 and 10! And don\'t forget the x at the end!\n'
         elif input == 'nofaststab':
             modifiers['ForceNoFastSTAB'] = True
         elif input == 'nochargedstab':
@@ -1353,14 +1375,17 @@ def calcModifierValue(modifiers, moveType, fastMovesPerCharged=0.0):
     megaMultiplier = 1.0
     plusMoveMultiplier = 1.0
     partyPower = 1.0
+    bonusMultiplier = 1.0
     if moveType == 'Fast':
         weatherMultiplier = modifiers['FastWeatherMultiplier']
         megaMultiplier = modifiers['FastMegaMultiplier']
+        bonusMultiplier = modifiers['FastBoost']
     elif moveType == 'Charged':
         weatherMultiplier = modifiers['ChargedWeatherMultiplier']
         megaMultiplier = modifiers['ChargedMegaMultiplier']
         partyPower = calculatePartyPowerMultiplier(fastMovesPerCharged, modifiers)
         plusMoveMultiplier = modifiers['PlusMoveMultiplier'] if modifiers['IsPlusMove'] else 1.0
+        bonusMultiplier = modifiers['ChargedBoost']
     elif moveType == 'Max':
         if len(modifiers['WeatherTypes']) > 0:
             weatherMultiplier = activeModifiers.get('WeatherMultiplier').get('active')
@@ -1370,7 +1395,7 @@ def calcModifierValue(modifiers, moveType, fastMovesPerCharged=0.0):
     modifierVal = (modifiers[f'{moveType}Effectiveness'] * modifiers[f'{moveType}STABMultiplier'] * 
                    modifiers['ShadowMultiplier'] * modifiers['FriendMultiplier'] * 
                    weatherMultiplier * megaMultiplier * modifiers['MegaMewtwoXMultiplier'] *
-                   plusMoveMultiplier * partyPower *
+                   plusMoveMultiplier * partyPower * bonusMultiplier *
                    modifiers['PowerSpotMultiplier'] * modifiers['MushroomMultiplier'] * modifiers['ZacianMultiplier'])
 
     return modifierVal
