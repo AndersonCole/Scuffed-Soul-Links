@@ -145,7 +145,7 @@ async def showPreMegaCP(dexNum, rank, superMega, show):
         if not checkClassification(dexNum, 'Mega'):
             raise Exception
 
-        baseAttack, baseDefence, baseStamina, nerfAmount = await getPogoStatsFromDexNum(dexNum)
+        baseAttack, baseDefence, baseStamina, nerfAmount = await getPogoStatsFromDexNum(mon['EvolvesFrom'])
         
         if superMega:
             cpMultiplier = getPoGoCPMultiplier(rank['Level'] - 2.0)
